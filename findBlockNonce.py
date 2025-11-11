@@ -18,10 +18,26 @@ def mine_block(k, prev_hash, transactions):
         print("mine_block expects positive integer")
         return b'\x00'
 
-    # TODO your code to find a nonce here
+    block_data = prev_hash
+    for transaction in transactions:
+        block_data += transaction.encode('utf-8')
+    
+    nonce = 0
+    while True:
+        nonce_bytes = str(nonce).encode('utf-8')
+        
+        complete_block = block_data + nonce_bytes
+        hash_hex = hashlib.sha256(complete_block).hexdigest()
+        
+        hash_int = int(hash_hex, 16)
 
-    assert isinstance(nonce, bytes), 'nonce should be of type bytes'
-    return nonce
+        if hash_int % (2**k) == 0:
+            break
+        
+        nonce += 1
+    
+    assert isinstance(nonce_bytes, bytes), 'nonce should be of type bytes'
+    return nonce_bytes
 
 
 def get_random_lines(filename, quantity):
@@ -51,6 +67,8 @@ if __name__ == '__main__':
     # The grader will not exceed 20 bits of "difficulty" because larger values take to long
     diff = 20
 
-    transactions = get_random_lines(filename, num_lines)
-    nonce = mine_block(diff, transactions)
+    rand_lines = get_random_lines(filename, num_lines)
+    # Create a dummy previous hash for testing (in real blockchain, this would be the actual previous block hash)
+    prev_hash = b'previous_block_hash'
+    nonce = mine_block(diff, prev_hash, rand_lines)
     print(nonce)
